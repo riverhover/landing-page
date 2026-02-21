@@ -1,0 +1,1105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Euphoria — Literature, Art & Museums</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;0,700;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --bg:        #0b0a08;
+    --surface:   #141310;
+    --surface2:  #1a1915;
+    --border:    #272420;
+    --gold:      #c8a96e;
+    --gold-dim:  #7a6035;
+    --gold-pale: #e8d5a8;
+    --text:      #e2d8c8;
+    --muted:     #7a7060;
+    --dim:       #4a4438;
+    --red-dim:   #6b3020;
+  }
+
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* ── NAV ── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+    height: 64px;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 3rem;
+    border-bottom: 1px solid rgba(39,36,32,0);
+    transition: border-color 0.4s, background 0.4s, backdrop-filter 0.4s;
+  }
+  nav.scrolled {
+    border-color: var(--border);
+    background: rgba(11,10,8,0.92);
+    backdrop-filter: blur(12px);
+  }
+  .nav-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--gold);
+    letter-spacing: 0.06em;
+    cursor: pointer;
+  }
+  .nav-links {
+    display: flex; align-items: center; gap: 2.5rem;
+  }
+  .nav-links a {
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    text-decoration: none;
+    transition: color 0.2s;
+    cursor: pointer;
+  }
+  .nav-links a:hover { color: var(--gold); }
+  .nav-btn {
+    padding: 0.45rem 1.2rem;
+    border: 1px solid var(--gold-dim);
+    background: transparent;
+    color: var(--gold);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.72rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .nav-btn:hover { background: rgba(200,169,110,0.08); border-color: var(--gold); }
+
+  /* ── HERO ── */
+  .hero {
+    position: relative;
+    height: 100vh;
+    min-height: 700px;
+    display: flex;
+    align-items: flex-end;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background-image: url('https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/William-Adolphe_Bouguereau_%281825-1905%29_-_Dante_And_Virgil_In_Hell_%281850%29.jpg/800px-William-Adolphe_Bouguereau_%281825-1905%29_-_Dante_And_Virgil_In_Hell_%281850%29.jpg');
+    background-size: cover;
+    background-position: center 15%;
+    filter: brightness(0.28) saturate(0.5);
+    transform: scale(1.04);
+    transition: transform 8s ease;
+  }
+  .hero-bg.loaded { transform: scale(1); }
+
+  /* Gradient layers */
+  .hero-gradient {
+    position: absolute; inset: 0;
+    background:
+      linear-gradient(to top, rgba(11,10,8,1) 0%, rgba(11,10,8,0.3) 40%, transparent 70%),
+      linear-gradient(to right, rgba(11,10,8,0.85) 0%, rgba(11,10,8,0.2) 60%, transparent 100%);
+  }
+  /* Grain texture overlay */
+  .hero-grain {
+    position: absolute; inset: 0;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)'/%3E%3C/svg%3E");
+    background-size: 200px 200px;
+  }
+
+  .hero-content {
+    position: relative;
+    padding: 0 5rem 7rem;
+    max-width: 700px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.9s ease 0.3s, transform 0.9s ease 0.3s;
+  }
+  .hero-content.visible { opacity: 1; transform: translateY(0); }
+
+  .hero-eyebrow {
+    display: flex; align-items: center; gap: 1rem;
+    margin-bottom: 1.5rem;
+  }
+  .hero-eyebrow-line {
+    width: 32px; height: 1px; background: var(--gold-dim);
+  }
+  .hero-eyebrow span {
+    font-size: 0.68rem;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--gold);
+    font-weight: 500;
+  }
+
+  .hero h1 {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(3.2rem, 6.5vw, 5.5rem);
+    font-weight: 300;
+    line-height: 1.08;
+    color: var(--text);
+    margin-bottom: 1.5rem;
+    letter-spacing: -0.01em;
+  }
+  .hero h1 em {
+    font-style: italic;
+    color: var(--gold-pale);
+    font-weight: 300;
+  }
+
+  .hero-sub {
+    font-size: 1rem;
+    font-weight: 300;
+    color: var(--muted);
+    line-height: 1.75;
+    max-width: 440px;
+    margin-bottom: 2.5rem;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.8s ease 0.7s, transform 0.8s ease 0.7s;
+  }
+  .hero-sub.visible { opacity: 1; transform: translateY(0); }
+
+  .hero-actions {
+    display: flex; gap: 1rem; flex-wrap: wrap;
+    opacity: 0;
+    transform: translateY(16px);
+    transition: opacity 0.8s ease 0.95s, transform 0.8s ease 0.95s;
+  }
+  .hero-actions.visible { opacity: 1; transform: translateY(0); }
+
+  .btn-primary {
+    padding: 0.85rem 2rem;
+    background: var(--gold);
+    color: var(--bg);
+    border: none;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.2s;
+  }
+  .btn-primary:hover { background: #d4b87c; transform: translateY(-1px); }
+
+  .btn-ghost {
+    padding: 0.85rem 2rem;
+    background: transparent;
+    color: var(--text);
+    border: 1px solid rgba(226,216,200,0.2);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-ghost:hover { border-color: var(--gold-dim); color: var(--gold); transform: translateY(-1px); }
+
+  /* Hero artwork credit */
+  .hero-credit {
+    position: absolute;
+    bottom: 2rem; right: 2.5rem;
+    font-size: 0.65rem;
+    color: var(--dim);
+    letter-spacing: 0.08em;
+    writing-mode: vertical-rl;
+    transform: rotate(180deg);
+  }
+
+  /* ── DISCOVERY PATH ── */
+  .path-section {
+    padding: 5rem 5rem;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+  }
+  .path-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+  .path-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 400;
+    color: var(--text);
+    margin-bottom: 3rem;
+  }
+  .path-steps {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0;
+    border: 1px solid var(--border);
+  }
+  .path-step {
+    padding: 2.5rem 2rem;
+    border-right: 1px solid var(--border);
+    position: relative;
+    transition: background 0.3s;
+    cursor: pointer;
+  }
+  .path-step:last-child { border-right: none; }
+  .path-step:hover { background: rgba(200,169,110,0.03); }
+  .path-step::after {
+    content: '→';
+    position: absolute;
+    right: -0.7rem; top: 50%;
+    transform: translateY(-50%);
+    color: var(--gold-dim);
+    font-size: 0.9rem;
+    z-index: 1;
+  }
+  .path-step:last-child::after { display: none; }
+  .step-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--border);
+    line-height: 1;
+    margin-bottom: 1rem;
+  }
+  .step-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.5rem;
+  }
+  .step-desc {
+    font-size: 0.8rem;
+    color: var(--muted);
+    line-height: 1.65;
+  }
+  .step-icon {
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    display: block;
+  }
+
+  /* ── STATS ── */
+  .stats-bar {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--border);
+  }
+  .stat-item {
+    padding: 2.5rem;
+    text-align: center;
+    border-right: 1px solid var(--border);
+  }
+  .stat-item:last-child { border-right: none; }
+  .stat-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 3rem;
+    font-weight: 300;
+    color: var(--gold);
+    line-height: 1;
+    margin-bottom: 0.5rem;
+  }
+  .stat-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+
+  /* ── FEATURED AUTHORS ── */
+  .section {
+    padding: 5rem;
+  }
+  .section-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 2.5rem;
+  }
+  .section-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.8rem;
+    font-weight: 400;
+    color: var(--text);
+  }
+  .section-link {
+    font-size: 0.7rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--gold);
+    cursor: pointer;
+    display: flex; align-items: center; gap: 0.5rem;
+    transition: gap 0.2s;
+  }
+  .section-link:hover { gap: 0.8rem; }
+
+  .authors-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+  }
+  .author-card {
+    background: var(--surface);
+    padding: 2rem;
+    cursor: pointer;
+    transition: background 0.25s;
+    position: relative;
+    overflow: hidden;
+  }
+  .author-card::before {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    height: 2px;
+    background: linear-gradient(to right, var(--gold-dim), var(--gold));
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 0.35s ease;
+  }
+  .author-card:hover { background: var(--surface2); }
+  .author-card:hover::before { transform: scaleX(1); }
+
+  .author-avatar {
+    width: 52px; height: 52px;
+    border-radius: 50%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    color: var(--gold-dim);
+    margin-bottom: 1.25rem;
+    font-weight: 600;
+  }
+  .author-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.25rem;
+  }
+  .author-meta {
+    font-size: 0.72rem;
+    color: var(--dim);
+    margin-bottom: 1rem;
+    letter-spacing: 0.06em;
+  }
+  .author-bio {
+    font-size: 0.82rem;
+    color: var(--muted);
+    line-height: 1.7;
+    margin-bottom: 1.25rem;
+  }
+  .author-stats {
+    display: flex; gap: 1.25rem;
+    font-size: 0.7rem;
+    color: var(--dim);
+    letter-spacing: 0.06em;
+  }
+  .author-stats span { display: flex; align-items: center; gap: 0.35rem; }
+
+  /* ── ARTWORKS ── */
+  .artworks-section {
+    background: var(--surface);
+    padding: 5rem;
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border);
+  }
+  .artworks-grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr;
+    grid-template-rows: auto auto;
+    gap: 1px;
+    background: var(--border);
+  }
+  .artwork-tile {
+    background: var(--bg);
+    overflow: hidden;
+    position: relative;
+    cursor: pointer;
+  }
+  .artwork-tile:first-child {
+    grid-row: span 2;
+  }
+  .artwork-img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.6s ease, filter 0.4s ease;
+    filter: brightness(0.82) saturate(0.85);
+  }
+  .artwork-tile:first-child .artwork-img { height: 520px; }
+  .artwork-tile:not(:first-child) .artwork-img { height: 255px; }
+  .artwork-tile:hover .artwork-img {
+    transform: scale(1.04);
+    filter: brightness(0.72) saturate(0.8);
+  }
+  .artwork-overlay {
+    position: absolute; inset: 0;
+    background: linear-gradient(to top, rgba(11,10,8,0.95) 0%, rgba(11,10,8,0.1) 50%, transparent 100%);
+    display: flex; flex-direction: column; justify-content: flex-end;
+    padding: 1.75rem;
+    opacity: 0;
+    transition: opacity 0.35s ease;
+  }
+  .artwork-tile:hover .artwork-overlay { opacity: 1; }
+  /* Always show bottom info */
+  .artwork-info {
+    position: absolute; bottom: 0; left: 0; right: 0;
+    padding: 1.75rem;
+    background: linear-gradient(to top, rgba(11,10,8,0.9) 0%, transparent 100%);
+  }
+  .artwork-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.2rem;
+  }
+  .artwork-tile:first-child .artwork-title { font-size: 1.4rem; }
+  .artwork-artist {
+    font-size: 0.72rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .artwork-tag {
+    display: inline-block;
+    padding: 2px 8px;
+    border: 1px solid var(--gold-dim);
+    color: var(--gold);
+    font-size: 0.65rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+
+  /* ── FEATURED QUOTE ── */
+  .quote-section {
+    padding: 6rem 5rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+  }
+  .quote-ornament {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 8rem;
+    line-height: 0.8;
+    color: var(--border);
+    margin-bottom: -2rem;
+    position: relative;
+    z-index: 0;
+  }
+  blockquote {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.75rem;
+    font-weight: 300;
+    font-style: italic;
+    color: var(--gold-pale);
+    line-height: 1.45;
+    position: relative;
+    z-index: 1;
+    margin-bottom: 2rem;
+  }
+  .quote-attribution {
+    font-size: 0.72rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--dim);
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .quote-attribution::before {
+    content: '';
+    width: 24px; height: 1px;
+    background: var(--gold-dim);
+    display: inline-block;
+  }
+  .quote-right {}
+  .quote-artwork {
+    aspect-ratio: 4/5;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    position: relative;
+  }
+  .quote-artwork img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+    filter: brightness(0.75) saturate(0.7);
+    transition: filter 0.4s, transform 0.6s;
+  }
+  .quote-artwork:hover img {
+    filter: brightness(0.65) saturate(0.65);
+    transform: scale(1.03);
+  }
+  .quote-artwork-label {
+    position: absolute;
+    bottom: 0; left: 0; right: 0;
+    padding: 1.5rem;
+    background: linear-gradient(to top, rgba(11,10,8,0.9), transparent);
+  }
+
+  /* ── MUSEUMS ── */
+  .museums-section {
+    padding: 5rem;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+  }
+  .museums-list {
+    display: flex; flex-direction: column; gap: 1px;
+    background: var(--border);
+    margin-top: 2.5rem;
+  }
+  .museum-row {
+    background: var(--surface);
+    display: grid;
+    grid-template-columns: 1fr auto auto;
+    align-items: center;
+    gap: 2rem;
+    padding: 1.75rem 2.5rem;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+  .museum-row:hover { background: var(--bg); }
+  .museum-name {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: var(--text);
+    margin-bottom: 0.2rem;
+  }
+  .museum-loc {
+    font-size: 0.75rem;
+    color: var(--muted);
+    letter-spacing: 0.06em;
+  }
+  .museum-count {
+    text-align: right;
+  }
+  .museum-count-num {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 2rem;
+    font-weight: 300;
+    color: var(--gold);
+  }
+  .museum-count-label {
+    font-size: 0.65rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--dim);
+  }
+  .museum-arrow { color: var(--gold-dim); font-size: 0.9rem; }
+
+  /* ── CTA ── */
+  .cta-section {
+    padding: 7rem 5rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .cta-section::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at center, rgba(200,169,110,0.04) 0%, transparent 70%);
+  }
+  .cta-label {
+    font-size: 0.68rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.5rem;
+  }
+  .cta-title {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: clamp(2.2rem, 4vw, 3.5rem);
+    font-weight: 300;
+    color: var(--text);
+    max-width: 640px;
+    margin: 0 auto 1.5rem;
+    line-height: 1.2;
+  }
+  .cta-title em { font-style: italic; color: var(--gold-pale); }
+  .cta-sub {
+    color: var(--muted);
+    font-size: 0.9rem;
+    margin-bottom: 2.5rem;
+  }
+  .cta-actions { display: flex; gap: 1rem; justify-content: center; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 3rem 5rem;
+    display: grid;
+    grid-template-columns: 1fr auto;
+    align-items: center;
+    gap: 2rem;
+  }
+  .footer-logo {
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1.3rem;
+    color: var(--gold-dim);
+    margin-bottom: 0.5rem;
+    font-weight: 400;
+  }
+  .footer-copy {
+    font-size: 0.7rem;
+    color: var(--dim);
+    line-height: 1.7;
+  }
+  .footer-links {
+    display: flex; gap: 2rem;
+  }
+  .footer-links a {
+    font-size: 0.7rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--dim);
+    text-decoration: none;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  .footer-links a:hover { color: var(--gold); }
+
+  /* ── ANIMATIONS ── */
+  @keyframes shimmer {
+    0%, 100% { opacity: 0.4; }
+    50% { opacity: 0.7; }
+  }
+  .shimmer { animation: shimmer 3s ease-in-out infinite; }
+
+  /* Scroll reveal */
+  .reveal {
+    opacity: 0;
+    transform: translateY(20px);
+    transition: opacity 0.7s ease, transform 0.7s ease;
+  }
+  .reveal.in { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+  .reveal-delay-4 { transition-delay: 0.4s; }
+
+  /* ── SEARCH BAR in hero ── */
+  .hero-search {
+    display: flex;
+    max-width: 420px;
+    margin-bottom: 2rem;
+    border: 1px solid rgba(200,169,110,0.25);
+    background: rgba(11,10,8,0.6);
+    backdrop-filter: blur(8px);
+  }
+  .hero-search input {
+    flex: 1;
+    background: transparent;
+    border: none;
+    padding: 0.8rem 1.25rem;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 300;
+    outline: none;
+  }
+  .hero-search input::placeholder { color: var(--dim); }
+  .hero-search button {
+    background: var(--gold);
+    border: none;
+    padding: 0.8rem 1.25rem;
+    color: var(--bg);
+    cursor: pointer;
+    font-size: 0.8rem;
+    transition: background 0.2s;
+  }
+  .hero-search button:hover { background: #d4b87c; }
+
+  /* Divider */
+  .divider {
+    height: 1px;
+    background: linear-gradient(to right, transparent, var(--gold-dim), transparent);
+    opacity: 0.4;
+    margin: 0;
+  }
+
+  @media (max-width: 900px) {
+    nav { padding: 0 1.5rem; }
+    .hero-content { padding: 0 2rem 5rem; }
+    .path-section, .section, .artworks-section, .museums-section, .cta-section { padding: 3rem 1.5rem; }
+    .path-steps { grid-template-columns: 1fr 1fr; }
+    .authors-grid { grid-template-columns: 1fr; }
+    .artworks-grid { grid-template-columns: 1fr; }
+    .artwork-tile:first-child { grid-row: span 1; }
+    .artwork-tile:first-child .artwork-img { height: 300px; }
+    .quote-section { grid-template-columns: 1fr; gap: 3rem; padding: 3rem 1.5rem; }
+    .stats-bar { grid-template-columns: 1fr; }
+    .stat-item { border-right: none; border-bottom: 1px solid var(--border); }
+    footer { grid-template-columns: 1fr; padding: 2rem 1.5rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav id="nav">
+  <div class="nav-logo">Euphoria</div>
+  <div class="nav-links">
+    <a>Authors</a>
+    <a>Artworks</a>
+    <a>Museums</a>
+    <a>Search</a>
+    <button class="nav-btn">Sign In</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg" id="heroBg"></div>
+  <div class="hero-gradient"></div>
+  <div class="hero-grain"></div>
+
+  <div class="hero-content" id="heroContent">
+    <div class="hero-eyebrow">
+      <div class="hero-eyebrow-line"></div>
+      <span>Literature · Art · Museums</span>
+    </div>
+
+    <h1>
+      Where words<br>
+      become <em>paintings</em><br>
+      become journeys.
+    </h1>
+
+    <p class="hero-sub" id="heroSub">
+      Discover how literary masterpieces inspired the world's great paintings — then plan your visit to the museums where they live.
+    </p>
+
+    <div class="hero-search">
+      <input type="text" placeholder="Search authors, artworks, museums…">
+      <button>Search</button>
+    </div>
+
+    <div class="hero-actions" id="heroActions">
+      <button class="btn-primary">Browse Authors</button>
+      <button class="btn-ghost">Explore Gallery</button>
+    </div>
+  </div>
+
+  <div class="hero-credit">Dante and Virgil in Hell — Bouguereau, 1850. Public domain.</div>
+</section>
+
+<!-- DISCOVERY PATH -->
+<section class="path-section">
+  <p class="path-label reveal">How it works</p>
+  <h2 class="path-title reveal reveal-delay-1">Your discovery journey</h2>
+  <div class="path-steps">
+    <div class="path-step reveal reveal-delay-1">
+      <span class="step-icon">📖</span>
+      <div class="step-num">01</div>
+      <div class="step-title">Literary Work</div>
+      <div class="step-desc">Start with an author or novel — from Dante to Shakespeare to Hugo.</div>
+    </div>
+    <div class="path-step reveal reveal-delay-2">
+      <span class="step-icon">✍️</span>
+      <div class="step-num">02</div>
+      <div class="step-title">Quote & Passage</div>
+      <div class="step-desc">Read the exact passage that moved painters to put brush to canvas.</div>
+    </div>
+    <div class="path-step reveal reveal-delay-3">
+      <span class="step-icon">🖼</span>
+      <div class="step-num">03</div>
+      <div class="step-title">Inspired Artwork</div>
+      <div class="step-desc">See the painting, sculpture or drawing the text inspired, with curator notes.</div>
+    </div>
+    <div class="path-step reveal reveal-delay-4">
+      <span class="step-icon">🏛</span>
+      <div class="step-num">04</div>
+      <div class="step-title">Visit the Museum</div>
+      <div class="step-desc">Find where it hangs today — hours, tickets, location and more.</div>
+    </div>
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item reveal">
+    <div class="stat-num">3</div>
+    <div class="stat-label">Authors</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <div class="stat-num">2</div>
+    <div class="stat-label">Artworks</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <div class="stat-num">3</div>
+    <div class="stat-label">Museums</div>
+  </div>
+</div>
+
+<!-- AUTHORS -->
+<section class="section">
+  <div class="section-header reveal">
+    <h2 class="section-title">Literary Authors</h2>
+    <span class="section-link">View all &nbsp;→</span>
+  </div>
+
+  <div class="authors-grid">
+    <div class="author-card reveal">
+      <div class="author-avatar">V</div>
+      <div class="author-name">Victor Hugo</div>
+      <div class="author-meta">French · 1802 – 1885</div>
+      <div class="author-bio">Poet, novelist, and dramatist — the greatest French Romantic writer. Author of Les Misérables and Notre-Dame de Paris.</div>
+      <div class="author-stats">
+        <span>📚 1 work</span>
+        <span>🖼 1 artwork</span>
+      </div>
+    </div>
+    <div class="author-card reveal reveal-delay-1">
+      <div class="author-avatar">D</div>
+      <div class="author-name">Dante Alighieri</div>
+      <div class="author-meta">Italian · 1265 – 1321</div>
+      <div class="author-bio">Poet, writer, and philosopher. His Divine Comedy is the foremost work of Italian literature and a cornerstone of Western art.</div>
+      <div class="author-stats">
+        <span>📚 1 work</span>
+        <span>🖼 1 artwork</span>
+      </div>
+    </div>
+    <div class="author-card reveal reveal-delay-2">
+      <div class="author-avatar">W</div>
+      <div class="author-name">William Shakespeare</div>
+      <div class="author-meta">English · 1564 – 1616</div>
+      <div class="author-bio">The Bard of Avon — playwright, poet, and actor whose works remain the greatest in the English language.</div>
+      <div class="author-stats">
+        <span>📚 1 work</span>
+        <span>🖼 1 artwork</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ARTWORKS -->
+<section class="artworks-section">
+  <div class="section-header reveal">
+    <h2 class="section-title">The Gallery</h2>
+    <span class="section-link">Full gallery &nbsp;→</span>
+  </div>
+
+  <div class="artworks-grid reveal">
+    <!-- Large tile -->
+    <div class="artwork-tile">
+      <img class="artwork-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/William-Adolphe_Bouguereau_%281825-1905%29_-_Dante_And_Virgil_In_Hell_%281850%29.jpg/800px-William-Adolphe_Bouguereau_%281825-1905%29_-_Dante_And_Virgil_In_Hell_%281850%29.jpg" alt="Dante and Virgil in Hell">
+      <div class="artwork-info">
+        <span class="artwork-tag">Academic Realism</span>
+        <div class="artwork-title">Dante and Virgil in Hell</div>
+        <div class="artwork-artist">William-Adolphe Bouguereau · 1850</div>
+      </div>
+    </div>
+    <!-- Small tiles -->
+    <div class="artwork-tile">
+      <img class="artwork-img" src="https://upload.wikimedia.org/wikipedia/commons/thumb/9/94/John_Everett_Millais_-_Ophelia_-_Google_Art_Project.jpg/1024px-John_Everett_Millais_-_Ophelia_-_Google_Art_Project.jpg" alt="Ophelia">
+      <div class="artwork-info">
+        <span class="artwork-tag">Pre-Raphaelite</span>
+        <div class="artwork-title">Ophelia</div>
+        <div class="artwork-artist">Sir John Everett Millais · 1852</div>
+      </div>
+    </div>
+    <div class="artwork-tile" style="background: var(--surface2); display: flex; align-items: center; justify-content: center; min-height: 255px;">
+      <div style="text-align: center; padding: 2rem;">
+        <div style="font-size: 2.5rem; margin-bottom: 1rem; opacity: 0.3;">+</div>
+        <div style="font-family: 'Cormorant Garamond', serif; font-size: 1rem; color: var(--dim);">More artworks coming</div>
+        <div style="font-size: 0.72rem; color: var(--dim); margin-top: 0.5rem;">Curated by our team</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FEATURED QUOTE -->
+<section class="quote-section">
+  <div>
+    <div class="quote-ornament reveal">"</div>
+    <blockquote class="reveal reveal-delay-1">
+      In the middle of the journey of our life I came to myself within a dark wood where the straight way was lost.
+    </blockquote>
+    <div class="quote-attribution reveal reveal-delay-2">
+      Dante Alighieri — Inferno, Canto I
+    </div>
+    <div style="margin-top: 1.5rem; display: flex; gap: 0.5rem;" class="reveal reveal-delay-3">
+      <span style="display:inline-block; padding: 2px 8px; border: 1px solid var(--gold-dim); color: var(--gold); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;">Public Domain</span>
+      <span style="display:inline-block; padding: 2px 8px; border: 1px solid var(--border); color: var(--dim); font-size: 0.65rem; letter-spacing: 0.12em; text-transform: uppercase;">Source: Gutenberg.org</span>
+    </div>
+    <p style="margin-top: 1.5rem; font-size: 0.82rem; color: var(--muted); line-height: 1.75; max-width: 460px;" class="reveal reveal-delay-3">
+      Dante's spiritual crisis at midlife becomes the universal human experience of losing one's moral direction — a passage that inspired generations of painters.
+    </p>
+    <div style="margin-top: 2rem;" class="reveal reveal-delay-4">
+      <button class="btn-ghost" style="font-size: 0.72rem;">See inspired artworks →</button>
+    </div>
+  </div>
+  <div class="quote-right reveal reveal-delay-2">
+    <div class="quote-artwork">
+      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/William-Adolphe_Bouguereau_%281825-1905%29_-_Dante_And_Virgil_In_Hell_%281850%29.jpg/800px-William-Adolphe_Bouguereau_%281825-1905%29_-_Dante_And_Virgil_In_Hell_%281850%29.jpg" alt="Dante and Virgil">
+      <div class="quote-artwork-label">
+        <div class="artwork-title" style="font-size: 0.95rem;">Dante and Virgil in Hell</div>
+        <div class="artwork-artist">Bouguereau · Musée du Louvre, Paris</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- MUSEUMS -->
+<section class="museums-section">
+  <div class="section-header reveal">
+    <div>
+      <h2 class="section-title">Visit the Museums</h2>
+      <p style="font-size: 0.8rem; color: var(--muted); margin-top: 0.35rem;">3 institutions holding artworks in our catalogue</p>
+    </div>
+    <span class="section-link">Find near me &nbsp;→</span>
+  </div>
+
+  <div class="museums-list">
+    <div class="museum-row reveal">
+      <div>
+        <div class="museum-name">Musée du Louvre</div>
+        <div class="museum-loc">📍 Paris, France &nbsp;·&nbsp; 🕐 Mon, Thu, Sat–Sun: 9am–6pm | Wed, Fri: 9am–9:45pm</div>
+      </div>
+      <div class="museum-count">
+        <div class="museum-count-num">1</div>
+        <div class="museum-count-label">artwork</div>
+      </div>
+      <div class="museum-arrow">→</div>
+    </div>
+    <div class="museum-row reveal reveal-delay-1">
+      <div>
+        <div class="museum-name">The National Gallery</div>
+        <div class="museum-loc">📍 London, United Kingdom &nbsp;·&nbsp; 🕐 Daily: 10am–6pm | Fri: 10am–9pm</div>
+      </div>
+      <div class="museum-count">
+        <div class="museum-count-num">1</div>
+        <div class="museum-count-label">artwork</div>
+      </div>
+      <div class="museum-arrow">→</div>
+    </div>
+    <div class="museum-row reveal reveal-delay-2">
+      <div>
+        <div class="museum-name">Uffizi Gallery</div>
+        <div class="museum-loc">📍 Florence, Italy &nbsp;·&nbsp; 🕐 Tue–Sun: 8:15am–6:50pm | Closed Mon</div>
+      </div>
+      <div class="museum-count">
+        <div class="museum-count-num">0</div>
+        <div class="museum-count-label">artworks</div>
+      </div>
+      <div class="museum-arrow">→</div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <p class="cta-label reveal">Plan your journey</p>
+  <h2 class="cta-title reveal reveal-delay-1">
+    See the paintings.<br><em>Feel the words.</em><br>Visit the museum.
+  </h2>
+  <p class="cta-sub reveal reveal-delay-2">Create a free account to save authors, artworks, and museums to your personal list.</p>
+  <div class="cta-actions reveal reveal-delay-3">
+    <button class="btn-primary">Get Started — Free</button>
+    <button class="btn-ghost">Browse without signing in</button>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div>
+    <div class="footer-logo">Euphoria</div>
+    <div class="footer-copy">
+      All literary content is public domain or used as short excerpts with full attribution.<br>
+      Artwork images are public domain. © 2026 Euphoria.
+    </div>
+  </div>
+  <div class="footer-links">
+    <a>Authors</a>
+    <a>Artworks</a>
+    <a>Museums</a>
+    <a>My List</a>
+    <a>Admin</a>
+  </div>
+</footer>
+
+<script>
+  // ── Nav scroll effect ──
+  const nav = document.getElementById('nav');
+  window.addEventListener('scroll', () => {
+    nav.classList.toggle('scrolled', window.scrollY > 40);
+  });
+
+  // ── Hero entrance animation ──
+  const heroBg = document.getElementById('heroBg');
+  const heroContent = document.getElementById('heroContent');
+  const heroSub = document.getElementById('heroSub');
+  const heroActions = document.getElementById('heroActions');
+
+  window.addEventListener('load', () => {
+    setTimeout(() => heroBg.classList.add('loaded'), 100);
+    setTimeout(() => heroContent.classList.add('visible'), 200);
+    setTimeout(() => heroSub.classList.add('visible'), 400);
+    setTimeout(() => heroActions.classList.add('visible'), 600);
+  });
+
+  // ── Scroll reveal ──
+  const reveals = document.querySelectorAll('.reveal');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('in');
+        observer.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+  reveals.forEach(el => observer.observe(el));
+
+  // ── Artwork tile hover ──
+  document.querySelectorAll('.artwork-tile').forEach(tile => {
+    tile.addEventListener('mouseenter', () => {
+      tile.querySelector('.artwork-img').style.transform = 'scale(1.04)';
+    });
+    tile.addEventListener('mouseleave', () => {
+      tile.querySelector('.artwork-img').style.transform = 'scale(1)';
+    });
+  });
+
+  // ── Fake search interaction ──
+  const searchInput = document.querySelector('.hero-search input');
+  const searchBtn = document.querySelector('.hero-search button');
+  searchBtn.addEventListener('click', () => {
+    if (searchInput.value.trim()) {
+      alert(`Searching for: "${searchInput.value}"\n\n(In the full app, this would take you to the search results page.)`);
+    }
+  });
+  searchInput.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && searchInput.value.trim()) {
+      alert(`Searching for: "${searchInput.value}"\n\n(In the full app, this would take you to the search results page.)`);
+    }
+  });
+</script>
+</body>
+</html>
